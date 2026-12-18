@@ -1,0 +1,48 @@
+
+[
+  {
+    "id": "1",
+    "name": "Яичница с овощами",
+    "category": "Завтраки",
+    "weight": null,
+    "price": 1200,
+    "image": null,
+    "description": "Яичница с овощами"
+  },
+  {
+    "id": "2",
+    "name": "Оливье",
+    "category": "Салаты",
+    "weight": "200 г",
+    "price": 1900,
+    "image": null,
+    "description": "Классический салат Оливье"
+  },
+  {
+    "id": "3",
+    "name": "Манты с говядиной и тыквой",
+    "category": "Горячие блюда",
+    "weight": "300 г",
+    "price": 2000,
+    "image": null,
+    "description": "Манты с говядиной и тыквой"
+  },
+  {
+    "id": "4",
+    "name": "Самса с курицей",
+    "category": "Выпечка",
+    "weight": "130 г",
+    "price": 800,
+    "image": null,
+    "description": "Самса с куриной начинкой"
+  },
+  {
+    "id": "5",
+    "name": "Чай в ассортименте",
+    "category": "Горячие напитки",
+    "weight": "1 шт",
+    "price": 350,
+    "image": null,
+    "description": "Чай на выбор"
+  }
+]
