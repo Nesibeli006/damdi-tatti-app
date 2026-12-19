@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -19,6 +21,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   late Future<List<Product>> _productsFuture;
 
+  Timer? _debounce;
+
   String _selectedCategory = 'Все';
   String _searchQuery = '';
 
@@ -28,12 +32,32 @@ class _HomeScreenState extends State<HomeScreen> {
     _productsFuture = _productService.loadProducts();
   }
 
+  // Поиск с задержкой 400 мс (debounce)
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+
+      setState(() {
+        _searchQuery = value.trim();
+      });
+    });
+  }
+
+  // Повторная загрузка меню
   Future<void> _refreshProducts() async {
     setState(() {
       _productsFuture = _productService.loadProducts();
     });
 
     await _productsFuture;
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
   }
 
   @override
@@ -49,9 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(
-                child: CircularProgressIndicator(
-                  color: colors.primary,
-                ),
+                child: CircularProgressIndicator(color: colors.primary),
               );
             }
 
@@ -85,12 +107,13 @@ class _HomeScreenState extends State<HomeScreen> {
             ];
 
             final filteredProducts = products.where((product) {
-              final matchesCategory = _selectedCategory == 'Все' ||
+              final matchesCategory =
+                  _selectedCategory == 'Все' ||
                   product.category == _selectedCategory;
 
-              final matchesSearch = product.name
-                  .toLowerCase()
-                  .contains(_searchQuery.toLowerCase());
+              final matchesSearch = product.name.toLowerCase().contains(
+                _searchQuery.toLowerCase(),
+              );
 
               return matchesCategory && matchesSearch;
             }).toList();
@@ -133,9 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: SizedBox(
                       height: 52,
                       child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         scrollDirection: Axis.horizontal,
                         itemCount: categories.length,
                         separatorBuilder: (_, index) =>
@@ -237,7 +258,9 @@ class _HomeScreenState extends State<HomeScreen> {
             size: 25,
           ),
         ),
+
         const SizedBox(width: 12),
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,10 +284,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        Icon(
-          Icons.restaurant_menu,
-          color: colors.primary,
-          size: 27,
+
+        IconButton(
+          tooltip: 'Обновить меню',
+          onPressed: _refreshProducts,
+          icon: Icon(
+            Icons.refresh,
+            color: colors.primary,
+            size: 25,
+          ),
         ),
       ],
     );
@@ -290,7 +318,9 @@ class _HomeScreenState extends State<HomeScreen> {
               fontSize: 13,
             ),
           ),
+
           const SizedBox(height: 8),
+
           Text(
             'Вкусная еда\nдля хорошего дня',
             style: TextStyle(
@@ -300,7 +330,9 @@ class _HomeScreenState extends State<HomeScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 12),
+
           Text(
             'Откройте наше меню и выберите любимые блюда',
             style: TextStyle(
@@ -317,11 +349,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
 
     return TextField(
-      onChanged: (value) {
-        setState(() {
-          _searchQuery = value;
-        });
-      },
+      onChanged: _onSearchChanged,
       decoration: InputDecoration(
         hintText: 'Найти любимое блюдо...',
         prefixIcon: const Icon(Icons.search),
@@ -411,7 +439,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+
                   const SizedBox(height: 5),
+
                   Text(
                     product.weight ?? product.category,
                     maxLines: 1,
@@ -421,7 +451,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: theme.hintColor,
                     ),
                   ),
+
                   const SizedBox(height: 9),
+
                   Row(
                     children: [
                       Expanded(
@@ -434,6 +466,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
+
                       InkWell(
                         onTap: () {
                           context.read<CartProvider>().addProduct(product);

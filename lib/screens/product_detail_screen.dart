@@ -38,12 +38,12 @@ class ProductDetailScreen extends StatelessWidget {
                     ? Image.network(
                         product.image!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            _placeholder(context),
+                        errorBuilder: (_, _, _) => _placeholder(context),
                       )
                     : _placeholder(context),
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.all(22),
               child: Column(
@@ -56,7 +56,9 @@ class ProductDetailScreen extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+
                   const SizedBox(height: 10),
+
                   Text(
                     product.name,
                     style: const TextStyle(
@@ -64,6 +66,7 @@ class ProductDetailScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   if (product.weight != null) ...[
                     const SizedBox(height: 8),
                     Text(
@@ -71,7 +74,9 @@ class ProductDetailScreen extends StatelessWidget {
                       style: TextStyle(color: theme.hintColor),
                     ),
                   ],
+
                   const SizedBox(height: 20),
+
                   Text(
                     '${product.price.toStringAsFixed(0)} ₸',
                     style: TextStyle(
@@ -80,7 +85,9 @@ class ProductDetailScreen extends StatelessWidget {
                       color: colors.primary,
                     ),
                   ),
+
                   const SizedBox(height: 25),
+
                   const Text(
                     'Описание',
                     style: TextStyle(
@@ -88,7 +95,9 @@ class ProductDetailScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   const SizedBox(height: 10),
+
                   Text(
                     product.description.isNotEmpty
                         ? product.description
@@ -99,7 +108,9 @@ class ProductDetailScreen extends StatelessWidget {
                       color: theme.textTheme.bodyMedium?.color,
                     ),
                   ),
+
                   const SizedBox(height: 35),
+
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(

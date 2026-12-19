@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/cart_screen.dart';
@@ -11,6 +12,38 @@ import 'screens/auth_screen.dart';
 import 'providers/cart_provider.dart';
 import 'providers/theme_provider.dart';
 
+// Защищённое хранение Supabase-сессии
+class SupabaseSecureStorage extends LocalStorage {
+  final FlutterSecureStorage storage =
+      const FlutterSecureStorage();
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<String?> accessToken() async {
+    return storage.read(key: supabasePersistSessionKey);
+  }
+
+  @override
+  Future<bool> hasAccessToken() async {
+    return storage.containsKey(key: supabasePersistSessionKey);
+  }
+
+  @override
+  Future<void> persistSession(String persistSessionString) async {
+    await storage.write(
+      key: supabasePersistSessionKey,
+      value: persistSessionString,
+    );
+  }
+
+  @override
+  Future<void> removePersistedSession() async {
+    await storage.delete(key: supabasePersistSessionKey);
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -18,6 +51,9 @@ Future<void> main() async {
     url: 'https://kxcgsevpbpstttnufexn.supabase.co',
     publishableKey:
         'sb_publishable_eENH1VBV_PFkVvRtbz2TSA_rXF54RG2',
+    authOptions: FlutterAuthClientOptions(
+      localStorage: SupabaseSecureStorage(),
+    ),
   );
 
   final cartProvider = CartProvider();
@@ -37,6 +73,7 @@ Future<void> main() async {
   );
 }
 
+// Главное приложение
 class DamdiTattiApp extends StatelessWidget {
   const DamdiTattiApp({super.key});
 
@@ -108,7 +145,7 @@ class AuthGate extends StatelessWidget {
   }
 }
 
-// Основная навигация приложения
+// Основная навигация
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -121,8 +158,11 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    final cartCount = context.watch<CartProvider>().totalItems;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cartCount =
+        context.watch<CartProvider>().totalItems;
+
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
 
     final screens = [
       const HomeScreen(),
@@ -135,6 +175,7 @@ class _MainNavigationState extends State<MainNavigation> {
         index: _selectedIndex,
         children: screens,
       ),
+
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -145,19 +186,21 @@ class _MainNavigationState extends State<MainNavigation> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF789B7D),
         unselectedItemColor: Colors.grey,
-        backgroundColor: isDark
-            ? const Color(0xFF202720)
-            : Colors.white,
+        backgroundColor:
+            isDark ? const Color(0xFF202720) : Colors.white,
+
         items: [
           const BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),
             label: 'Главная',
           ),
+
           BottomNavigationBarItem(
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
                 const Icon(Icons.shopping_bag_outlined),
+
                 if (cartCount > 0)
                   Positioned(
                     right: -9,
@@ -178,6 +221,7 @@ class _MainNavigationState extends State<MainNavigation> {
             ),
             label: 'Корзина',
           ),
+
           const BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             label: 'Профиль',
